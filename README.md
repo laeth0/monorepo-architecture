@@ -3,9 +3,11 @@
 An agent skill for planning, scaffolding, and extending a full-stack monorepo:
 
 - ASP.NET Core backend with Clean Architecture and vertical slices
-- Feature-based React web client, or a mobile client
+- Feature-based React web client
 - Requirement specifications in `docs/requirement/`
 - `AGENTS.md` instructions, OpenWolf, and Docker Compose
+
+The backend architecture applies only to ASP.NET Core, and the frontend architecture only to React web. With another stack, such as NestJS or a mobile app, only the repository-level practices apply.
 
 ## Install
 
