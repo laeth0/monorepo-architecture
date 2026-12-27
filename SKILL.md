@@ -81,7 +81,7 @@ Use `frontend/` for the web client. For a mobile project, use the agreed client 
 
 ## Use OpenWolf at the repository root
 
-Use OpenWolf for every new monorepo. If the OpenWolf CLI is missing, install it using the command provided by the project owner. During repository setup, run the following exact command from the root to initialize `.wolf/` and configure Claude Code and Codex hooks before starting component work.
+Use OpenWolf for every new monorepo. If the `openwolf` command is missing, install it with `npm install -g openwolf`, which needs Node.js 20 or later (see the [OpenWolf repository](https://github.com/cytostack/openwolf)). During repository setup, run the following exact command from the root to initialize `.wolf/` and configure Claude Code and Codex hooks before starting component work.
 
 ```powershell
 openwolf init --agent claude codex
