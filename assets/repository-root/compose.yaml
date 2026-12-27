@@ -1,0 +1,78 @@
+# Copy to compose.yaml at the repository root. Replace projectname, ProjectName, and the APP_ prefix.
+# This is a local development stack for a web client. It is not a production deployment.
+name: projectname
+
+services:
+  backend:
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      # The password is passed as PGPASSWORD so it stays out of the connection string.
+      ConnectionStrings__ProjectName: Host=postgres;Database=${POSTGRES_DB:-projectname};Username=${POSTGRES_USER:-projectname}
+      PGPASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      Jwt__SigningKeyBase64: "${APP_JWT_SIGNING_KEY_BASE64:?Set APP_JWT_SIGNING_KEY_BASE64 in .env}"
+      Kestrel__Endpoints__Https__Url: https://+:8081
+      Kestrel__Endpoints__Https__Certificate__Path: /https/backend.crt
+      Kestrel__Endpoints__Https__Certificate__KeyPath: /https/backend.key
+      # Only for projects that store uploads on local disk.
+      FileStorage__RootPath: /var/lib/app/uploads
+    volumes:
+      - uploads-data:/var/lib/app/uploads
+      - type: bind
+        source: ./.local/https
+        target: /https
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8081"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "true </dev/tcp/127.0.0.1/8081"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY_TARGET: "${API_PROXY_TARGET:-https://backend:8081}"
+      NODE_EXTRA_CA_CERTS: /https/backend.crt
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: ./.local/https/backend.crt
+        target: /https/backend.crt
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres:
+    # Keep this major version in line with the integration-test PostgreSQL image.
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-projectname}
+      POSTGRES_USER: ${POSTGRES_USER:-projectname}
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+  uploads-data:

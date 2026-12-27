@@ -1,0 +1,14 @@
+# .NET build and test output
+bin/
+obj/
+TestResults/
+
+# IDE and user-specific files
+.vs/
+*.user
+*.suo
+
+# Local environment files
+.env
+.env.*
+!.env.example

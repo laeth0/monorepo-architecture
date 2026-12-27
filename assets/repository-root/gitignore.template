@@ -1,0 +1,4 @@
+/.env
+/.local/
+dbml-error.log
+**/storage/uploads/
